@@ -1,103 +1,87 @@
-<h1 align="center">My Nvim Configuration</h1>
+# AI Generated
 
-<div align="center"><p>
-    <a href="https://github.com/neovim/neovim">
-      <img src="https://img.shields.io/badge/Neovim-0.10.0-blueviolet.svg?style=flat-square&logo=Neovim&color=90E59A&logoColor=white" alt="Neovim"/>
-    </a>
-    <a href="https://github.com/Allaman/nvim/pulse">
-      <img src="https://img.shields.io/github/last-commit/Allaman/nvim" alt="Last commit"/>
-    </a>
-    <a href="https://github.com/Allaman/nvim/issues">
-      <img src="https://img.shields.io/github/issues/Allaman/nvim.svg?style=flat-square&label=Issues&color=F05F40" alt="Github issues"/>
-    </a>
-    <a href="https://github.com/Allaman/nvim/actions/workflows/ci.yml">
-      <img src="https://github.com/Allaman/nvim/actions/workflows/ci.yml/badge.svg" alt="CI Status"/>
-    </a>
-    <a href="https://github.com/Allaman/nvim/blob/main/LICENSE">
-      <img src="https://img.shields.io/github/license/Allaman/nvim?style=flat-square&logo=MIT&label=License" alt="License"/>
-    </a>
-</p>
+## Overview
 
-</div>
+Personal Neovim configuration optimized for DevOps work with a simple, readable structure:
 
-![Sewjp.png](https://s13.gifyu.com/images/Sewjp.png)
+- `init.lua`: plugin loading + feature toggles
+- `common/`: general editor config + keymaps + theme
+- `plugins/`: per-plugin configuration modules
 
-![Sewj4.png](https://s13.gifyu.com/images/Sewj4.png)
+## Plugins (vim-plug)
 
-**README WIP**
+Install/update plugins with:
 
-**Terminal**: [ghostty](https://s7.gifyu.com/images/SXOsw.png)
+- `:PlugInstall`
+- `:PlugUpdate`
 
-**Font**: [Comic Code Ligatures](https://tosche.net/fonts/comic-code)
+## Theme
 
-**Neovim Theme**: [tokyonight.nvim](https://github.com/folke/tokyonight.nvim)
+Default colorscheme is [`tokyonight.nvim`](https://github.com/folke/tokyonight.nvim) (dark, `tokyonight-night`).
 
-## Customization
+- **Change theme**: set `vim.g.colorscheme` in your config (see `common/theme.lua`).
+- **Install**: after toggling theme plugins in `init.lua`, run `:PlugInstall`.
 
-⚠️ This is primarly my personal config
+## Completion (blink.cmp)
 
-If you want to use my config there is the `./lua/vnext/extra/` folder that is loaded by lazy.nvim. The LazySpecs in this folder are merged with the "default" LazySpecs in the `./lua/vnext/plugins/` folder. Some examples you can do:
+This config uses [`saghen/blink.cmp`](https://github.com/saghen/blink.cmp) for completion.
 
-Disable a plugin:
+- **Install notes**: `blink.cmp` downloads a prebuilt fuzzy-matcher binary automatically when installed from a release tag (this config pins `v1.*`). See [`https://cmp.saghen.dev/installation/`](https://cmp.saghen.dev/installation/).
+- **LSP integration**: `plugins/nvim-lspconfig.lua` automatically merges `blink.cmp` LSP capabilities when the plugin is available.
 
-```lua
-return {
-  {
-    "Bekaboo/dropbar.nvim",
-    enabled = false,
-  },
-}
-```
+## LSP (Neovim 0.11+)
 
-Add new options to a plugin:
+This LSP setup uses the Neovim 0.11+ framework (`vim.lsp.config` / `vim.lsp.enable`) and does **not** use the deprecated `require("lspconfig")` API.
 
-```lua
-return {
-  {
-    "echasnovski/mini.surround",
-    opts = {
-      search_method = 'nearest',
-    },
-  }
-}
-```
+You still need to install the actual language servers on your system (outside of Neovim).
 
-Overwrite options of a plugin:
+## Keymaps
 
-```lua
-return {
-  {
-    "L3MON4D3/LuaSnip",
-    opts = {
-      -- define your own snippets folder
-      snippets_path = { vim.fn.expand("~/mySnips") },
-    },
-  },
-}
-```
+### Global
 
-Change keys of a plugin:
+| Mode | Key | Action |
+| --- | --- | --- |
+| n | `<leader>w` | Write file |
+| n | `<leader>q` | Quit window |
+| n | `<leader>Q` | Quit all (force) |
+| n | `<leader>h` | Clear search highlight |
+| v | `<` / `>` | Indent left/right (keep selection) |
+| n | `<C-h/j/k/l>` | Window navigation |
 
-```lua
-return {
-  {
-    "MagicDuck/grug-far.nvim",
-    keys = {
-      -- stylua: ignore start
-      { "<leader>R", hidden = true },
-      { "<leader>RG", "<cmd>GrugFar<cr>", desc = "Open" },
-      { "<leader>Rg", "<cmd>lua require('grug-far').open({ prefills = { paths = vim.fn.expand('%') } })<cr>", desc = "Open (Limit to current file)"},
-      { "<leader>Rw", "<cmd>lua require('grug-far').open({ prefills = { search = vim.fn.expand('<cword>') } })<cr>", desc = "Search word under cursor", },
-      { "<leader>Rs", mode = "v", "<cmd>lua require('grug-far').with_visual_selection({ prefills = { paths = vim.fn.expand('%') } })<cr>", desc = "Search selection", },
-      { "<leader>X", "", desc = "Search & Replace" },
-      { "<leader>XG", "<cmd>GrugFar<cr>", desc = "Open" },
-      { "<leader>Xg", "<cmd>lua require('grug-far').open({ prefills = { paths = vim.fn.expand('%') } })<cr>", desc = "Open (Limit to current file)"},
-      { "<leader>Xw", "<cmd>lua require('grug-far').open({ prefills = { search = vim.fn.expand('<cword>') } })<cr>", desc = "Search word under cursor", },
-      { "<leader>Xs", mode = "v", "<cmd>lua require('grug-far').with_visual_selection({ prefills = { paths = vim.fn.expand('%') } })<cr>", desc = "Search selection", },
-      -- stylua: ignore end
-    },
-  },
-}
-```
+### Explorer (yazi.nvim)
 
-Check out my [blog post](https://rootknecht.net/blog/debloating-neovim-config/) to learn more about the reasons behind this big change. You can find the previous version in the [v1](https://github.com/Allaman/nvim/tree/v1) branch.
+| Mode | Key | Action |
+| --- | --- | --- |
+| n/v | `<leader>e` | Explorer (yazi) |
+| n | `<leader>o` | Reveal in explorer (yazi) |
+| n | `<leader>O` | Explorer in cwd (yazi) |
+| n | `<leader>et` | Resume last yazi session |
+
+### Buffers (bufferline.nvim)
+
+| Mode | Key | Action |
+| --- | --- | --- |
+| n | `<S-h>` | Prev buffer |
+| n | `<S-l>` | Next buffer |
+| n | `<leader>bp` | Pick buffer |
+| n | `<leader>bd` | Delete buffer |
+
+### Breadcrumbs (dropbar.nvim)
+
+| Mode | Key | Action |
+| --- | --- | --- |
+| n | `<leader>;` | Pick symbol in breadcrumb |
+| n | `[;` | Go to start of context |
+| n | `];` | Select next context |
+
+### Completion (blink.cmp)
+
+Completion mappings are managed by `blink.cmp` (configured with `keymap.preset = "default"` in `plugins/blink-cmp.lua`).
+
+| Mode | Key | Action |
+| --- | --- | --- |
+| i | `<leader>c` | Open completion menu / open docs (if menu open) |
+| i | `<C-n>` / `<Down>` | Next item |
+| i | `<C-p>` / `<Up>` | Prev item |
+| i | `<C-e>` | Hide menu |
+| i | `<C-y>` | Accept completion (preset-dependent) |
