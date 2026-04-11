@@ -34,7 +34,7 @@ function M.setup()
       -- - bufferline.style_preset.minimal
       -- - bufferline.style_preset.no_bold
       -- - bufferline.style_preset.no_italic
-      style_preset = nil,
+      style_preset = minimal,
 
       -- **numbers** (default: "none"):
       -- - "none" | "ordinal" | "buffer_id" | "both" | function(opts) -> string
@@ -135,7 +135,7 @@ function M.setup()
       -- **sort_by** (default: "id"):
       -- - "id" | "insert_at_end" | "insert_after_current" | "extension" | "directory"
       -- - "relative_directory" | "tabs" | function(buf_a, buf_b) -> boolean
-      sort_by = "id",
+      sort_by = "insert_at_end",
 
       -- **diagnostics** (default: false): show diagnostics indicators.
       -- - false | "nvim_lsp" | "coc"
@@ -197,11 +197,9 @@ function M.setup()
   --
   -- Your current choices (keep behavior consistent with your existing config):
   opts.options.diagnostics = "nvim_lsp"
-  opts.options.separator_style = "slant"
   opts.options.show_close_icon = false
 
   bufferline.setup(opts)
 end
 
 return M
-
