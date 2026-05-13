@@ -68,6 +68,34 @@ function M.setup()
 
   ts.setup(opts)
 
+  -- Workaround: prefer Neovim-bundled `lua` parser over nvim-treesitter's.
+  --
+  -- Symptom: opening a *.lua buffer warns "errors detected in query files —
+  -- /usr/share/nvim/runtime/queries/lua/highlights.scm: Invalid field name
+  -- 'operator'".
+  --
+  -- Cause: nvim-treesitter's `:TSUpdate lua` produces a parser pinned to ABI
+  -- 14 that does not expose `operator:` as a field on `binary_expression`
+  -- / `unary_expression` (despite the upstream grammar source defining it).
+  -- The system query shipped with Neovim 0.12 uses that field, so query
+  -- compilation fails — even though both bundled rtp queries and the grammar
+  -- source claim to be ABI-15 compatible. Investigation:
+  -- - `vim.treesitter.language_version` = 15
+  -- - nvim-treesitter site/parser/lua.so reports `abi_version = 14`, no
+  --   `operator` field
+  -- - The Neovim-bundled `/usr/share/nvim/runtime/parser/lua.so` reports
+  --   `abi_version = 15` with `operator` field
+  -- - Replacing the registered parser via `language.add(..., { path = ... })`
+  --   resolves the query mismatch end-to-end.
+  --
+  -- Resolution: register the system-bundled parser explicitly. It wins over
+  -- subsequent rtp-search results, and survives `:TSUpdate lua` (the install
+  -- still writes to site/parser/, but our registration is already cached).
+  local system_lua_parser = "/usr/share/nvim/runtime/parser/lua.so"
+  if vim.fn.filereadable(system_lua_parser) == 1 then
+    pcall(vim.treesitter.language.add, "lua", { path = system_lua_parser })
+  end
+
   -- Local customization -------------------------------------------------------
   --
   -- DevOps-flavored parser list to match this config's stated languages

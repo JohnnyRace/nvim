@@ -45,17 +45,16 @@ sudo pacman -S --needed \
   bash-language-server \
   lua-language-server \
   pyright \
-  terraform-ls \
   yaml-language-server \
   dockerfile-language-server \
   gopls \
   vscode-json-languageserver
 ```
 
-AUR (one package — `helm_ls` isn't in `extra`):
+AUR (`helm_ls` and `terraform-ls` aren't in `extra`):
 
 ```bash
-paru -S helm-ls-bin   # or: paru -S helm-ls (source build)
+paru -S helm-ls-bin terraform-ls   # or: paru -S helm-ls (source build)
 ```
 
 | LSP key in `plugins/nvim-lspconfig.lua` | Binary | Package |
@@ -63,7 +62,7 @@ paru -S helm-ls-bin   # or: paru -S helm-ls (source build)
 | `bashls` | `bash-language-server` | `bash-language-server` |
 | `lua_ls` | `lua-language-server` | `lua-language-server` |
 | `pyright` | `pyright-langserver` | `pyright` |
-| `terraformls` | `terraform-ls` | `terraform-ls` |
+| `terraformls` | `terraform-ls` | `terraform-ls` (AUR) |
 | `yamlls` | `yaml-language-server` | `yaml-language-server` |
 | `dockerls` | `docker-langserver` | `dockerfile-language-server` |
 | `gopls` | `gopls` | `gopls` |
@@ -294,7 +293,8 @@ Completion mappings are managed by `blink.cmp` (configured with `keymap.preset =
 
 | Mode | Key | Action |
 | --- | --- | --- |
-| n | `<leader>sf` | Search files |
+| n | `<leader>sf` | Search files (current folder) |
+| n | `<leader>sF` | Search files (project cwd) |
 | n | `<leader>sg` | Search live grep |
 | n | `<leader>sw` | Search word under cursor |
 | v | `<leader>sw` | Search visual selection |

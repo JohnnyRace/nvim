@@ -97,7 +97,17 @@ function M.setup(enable)
     -- fzf-lua picker keymaps. `<leader>s` chosen over `<leader>f` because
     -- `<leader>f` is already bound to format (conform.nvim) and chord-conflict
     -- triggers a `timeoutlen` delay. Mnemonic: "search/sift".
-    map("n", "<leader>sf", "<cmd>FzfLua files<CR>", { desc = "Search files" })
+    map("n", "<leader>sf", function()
+      -- Search files scoped to the current buffer's directory. Falls back to
+      -- the working directory for unnamed buffers (where %:p:h returns cwd
+      -- anyway, but be explicit).
+      local dir = vim.fn.expand("%:p:h")
+      if dir == nil or dir == "" then
+        dir = vim.fn.getcwd()
+      end
+      require("fzf-lua").files({ cwd = dir })
+    end, { desc = "Search files (current folder)" })
+    map("n", "<leader>sF", "<cmd>FzfLua files<CR>", { desc = "Search files (project cwd)" })
     map("n", "<leader>sg", "<cmd>FzfLua live_grep<CR>", { desc = "Search live grep" })
     map("n", "<leader>sw", "<cmd>FzfLua grep_cword<CR>", { desc = "Search word under cursor" })
     map("v", "<leader>sw", "<cmd>FzfLua grep_visual<CR>", { desc = "Search visual selection" })
