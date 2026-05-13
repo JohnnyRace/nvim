@@ -1,0 +1,58 @@
+{
+  "/home/ilya/.config/nvim/init.lua": {
+    "mtime": 1770562455.7265894,
+    "hash": "254fab5c4283538eab3ea34b7970823f"
+  },
+  "/home/ilya/.config/nvim/plugins/yazi.lua": {
+    "mtime": 1770552072.3307533,
+    "hash": "3c723cbfc6d2519d8cb5667d160239d9"
+  },
+  "/home/ilya/.config/nvim/plugins/nvim-lspconfig.lua": {
+    "mtime": 1770552805.857951,
+    "hash": "3d6893c8c930824ad6b40550d9163057"
+  },
+  "/home/ilya/.config/nvim/plugins/dropbar.lua": {
+    "mtime": 1770551094.4954453,
+    "hash": "03b0f6357b23a782feaa91ac943d34b7"
+  },
+  "/home/ilya/.config/nvim/plugins/bufferline.lua": {
+    "mtime": 1770565014.7440553,
+    "hash": "90aabe26960572cb02d557bb27f15eb6"
+  },
+  "/home/ilya/.config/nvim/plugins/nvim-web-devicons.lua": {
+    "mtime": 1770537305.727843,
+    "hash": "dc0ad5c4a00e37400cd2863dc18c7f31"
+  },
+  "/home/ilya/.config/nvim/plugins/blink-cmp.lua": {
+    "mtime": 1770564428.782972,
+    "hash": "bb15d4222fd2d747bd3af806bac7f443"
+  },
+  "/home/ilya/.config/nvim/common/editor.lua": {
+    "mtime": 1770232727.53326,
+    "hash": "200192a5efbde2898158c93943fe53bf"
+  },
+  "/home/ilya/.config/nvim/common/keymaps.lua": {
+    "mtime": 1770554468.4484036,
+    "hash": "1264d34b5709d0c6d423e928523e76b3"
+  },
+  "/home/ilya/.config/nvim/common/theme.lua": {
+    "mtime": 1770562455.7265894,
+    "hash": "97888be9ddf5ab2e1e7ffb1c63a6793c"
+  },
+  "/home/ilya/.config/nvim/CLAUDE.md": {
+    "mtime": 1778586536.9134152,
+    "hash": "8179bee6ae60683995a711d6e8f6a6dd"
+  },
+  "/home/ilya/.config/nvim/README.md": {
+    "mtime": 1770562455.7260756,
+    "hash": "5cb512632c39f8349feb6c3a712f0f59"
+  },
+  "/home/ilya/.config/nvim/AGENTS.md": {
+    "mtime": 1770552652.8312848,
+    "hash": "e85a03aba4b47edfd2528dddae486752"
+  },
+  "/home/ilya/.config/nvim/layout.pdf": {
+    "mtime": 1770234749.1261146,
+    "hash": "0cc447f642d4b782f5d6b6cb3122722b"
+  }
+}

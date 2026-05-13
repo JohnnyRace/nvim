@@ -1,3 +1,5 @@
 .envrc
 spell/
 .luarc.json
+_workspace/
+_workspace_prev/

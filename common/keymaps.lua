@@ -75,6 +75,110 @@ function M.setup(enable)
       api.select_next_context()
     end, { desc = "Select next context" })
   end
+
+  if plug_enabled("conform.nvim") then
+    -- conform.nvim format keymap. `lsp_format = "fallback"` means: run a conform
+    -- formatter if one is configured for this filetype; otherwise fall back to
+    -- the LSP formatter. Works in normal mode (whole buffer) and visual (range).
+    map({ "n", "v" }, "<leader>f", function()
+      require("conform").format({ async = true, lsp_format = "fallback" })
+    end, { desc = "Format buffer" })
+  end
+
+  if plug_enabled("markdown-preview.nvim") then
+    -- markdown-preview.nvim keymaps for browser-based live preview with mermaid rendering.
+    -- Upstream exposes no :MarkdownPreviewToggle, so the two-key model (start / stop)
+    -- uses the lowercase-vs-uppercase convention.
+    map("n", "<leader>mp", "<cmd>MarkdownPreview<CR>", { desc = "Start markdown preview (browser)" })
+    map("n", "<leader>mP", "<cmd>MarkdownPreviewStop<CR>", { desc = "Stop markdown preview (browser)" })
+  end
+
+  if plug_enabled("fzf-lua") then
+    -- fzf-lua picker keymaps. `<leader>s` chosen over `<leader>f` because
+    -- `<leader>f` is already bound to format (conform.nvim) and chord-conflict
+    -- triggers a `timeoutlen` delay. Mnemonic: "search/sift".
+    map("n", "<leader>sf", "<cmd>FzfLua files<CR>", { desc = "Search files" })
+    map("n", "<leader>sg", "<cmd>FzfLua live_grep<CR>", { desc = "Search live grep" })
+    map("n", "<leader>sw", "<cmd>FzfLua grep_cword<CR>", { desc = "Search word under cursor" })
+    map("v", "<leader>sw", "<cmd>FzfLua grep_visual<CR>", { desc = "Search visual selection" })
+    map("n", "<leader>sb", "<cmd>FzfLua buffers<CR>", { desc = "Search buffers" })
+    map("n", "<leader>sr", "<cmd>FzfLua oldfiles<CR>", { desc = "Search recent files" })
+    map("n", "<leader>sk", "<cmd>FzfLua keymaps<CR>", { desc = "Search keymaps" })
+    map("n", "<leader>sc", "<cmd>FzfLua commands<CR>", { desc = "Search commands" })
+    map("n", "<leader>sh", "<cmd>FzfLua helptags<CR>", { desc = "Search help tags" })
+    map("n", "<leader>s/", "<cmd>FzfLua lgrep_curbuf<CR>", { desc = "Search current buffer" })
+    map("n", "<leader>sR", "<cmd>FzfLua resume<CR>", { desc = "Resume last picker" })
+    map("n", "<leader>sd", "<cmd>FzfLua diagnostics_workspace<CR>", { desc = "Search diagnostics" })
+    map("n", "<leader>sG", "<cmd>FzfLua git_status<CR>", { desc = "Search git status" })
+  end
+
+  if plug_enabled("gitsigns.nvim") then
+    -- Gitsigns hunk operations + nav. Prefix `<leader>g` chosen over `<leader>h`
+    -- to avoid conflict with `<leader>h` (clear search highlight).
+    map("n", "]c", function()
+      if vim.wo.diff then
+        vim.cmd.normal({ "]c", bang = true })
+      else
+        require("gitsigns").nav_hunk("next")
+      end
+    end, { desc = "Next git hunk" })
+    map("n", "[c", function()
+      if vim.wo.diff then
+        vim.cmd.normal({ "[c", bang = true })
+      else
+        require("gitsigns").nav_hunk("prev")
+      end
+    end, { desc = "Prev git hunk" })
+
+    map({ "n", "v" }, "<leader>gs", "<cmd>Gitsigns stage_hunk<CR>", { desc = "Stage hunk" })
+    map({ "n", "v" }, "<leader>gr", "<cmd>Gitsigns reset_hunk<CR>", { desc = "Reset hunk" })
+    map("n", "<leader>gS", "<cmd>Gitsigns stage_buffer<CR>", { desc = "Stage buffer" })
+    map("n", "<leader>gu", "<cmd>Gitsigns undo_stage_hunk<CR>", { desc = "Undo stage hunk" })
+    map("n", "<leader>gR", "<cmd>Gitsigns reset_buffer<CR>", { desc = "Reset buffer" })
+    map("n", "<leader>gp", "<cmd>Gitsigns preview_hunk<CR>", { desc = "Preview hunk" })
+    map("n", "<leader>gb", function()
+      require("gitsigns").blame_line({ full = true })
+    end, { desc = "Blame line (full)" })
+    map("n", "<leader>gB", "<cmd>Gitsigns toggle_current_line_blame<CR>", { desc = "Toggle inline blame" })
+    map("n", "<leader>gd", "<cmd>Gitsigns diffthis<CR>", { desc = "Diff this" })
+    map("n", "<leader>gD", function()
+      require("gitsigns").diffthis("~")
+    end, { desc = "Diff this against HEAD~" })
+    -- Hunk text object (`ih`) — `vih` selects the hunk, `dih` deletes it.
+    map({ "o", "x" }, "ih", "<cmd>Gitsigns select_hunk<CR>", { desc = "Select hunk" })
+  end
+
+  if plug_enabled("trouble.nvim") then
+    -- Trouble diagnostic/LSP/quickfix panel keymaps. `<leader>x` ("e[X]amine")
+    -- is the canonical Trouble prefix in the upstream README.
+    map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<CR>", { desc = "Diagnostics (workspace)" })
+    map("n", "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<CR>", { desc = "Diagnostics (buffer)" })
+    map("n", "<leader>xs", "<cmd>Trouble symbols toggle focus=false<CR>", { desc = "Document symbols" })
+    map("n", "<leader>xS", "<cmd>Trouble lsp toggle focus=false win.position=right<CR>", { desc = "LSP refs/defs/impl" })
+    map("n", "<leader>xl", "<cmd>Trouble loclist toggle<CR>", { desc = "Location list" })
+    map("n", "<leader>xq", "<cmd>Trouble qflist toggle<CR>", { desc = "Quickfix list" })
+  end
+
+  if plug_enabled("flash.nvim") then
+    -- flash.nvim motion keymaps. `s` replaces the (rarely-used) builtin
+    -- substitute. The motion works in normal, visual and operator-pending
+    -- modes so `ysiwS<chars>` / `dS<chars>` / `vS<chars>` are valid.
+    map({ "n", "x", "o" }, "s", function()
+      require("flash").jump()
+    end, { desc = "Flash jump" })
+    map({ "n", "x", "o" }, "S", function()
+      require("flash").treesitter()
+    end, { desc = "Flash treesitter" })
+    map("o", "r", function()
+      require("flash").remote()
+    end, { desc = "Flash remote op" })
+    map({ "o", "x" }, "R", function()
+      require("flash").treesitter_search()
+    end, { desc = "Flash treesitter search" })
+    map("c", "<C-s>", function()
+      require("flash").toggle()
+    end, { desc = "Flash toggle in cmdline" })
+  end
 end
 
 return M

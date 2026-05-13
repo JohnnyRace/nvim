@@ -29,12 +29,13 @@ function M.setup()
       themable = true,
 
       -- **style_preset** (default: nil): determines default highlight styling.
-      -- You can set this to:
+      -- You can set this to one of:
       -- - bufferline.style_preset.default
       -- - bufferline.style_preset.minimal
       -- - bufferline.style_preset.no_bold
       -- - bufferline.style_preset.no_italic
-      style_preset = minimal,
+      -- Leave nil to use the upstream default styling.
+      style_preset = nil,
 
       -- **numbers** (default: "none"):
       -- - "none" | "ordinal" | "buffer_id" | "both" | function(opts) -> string
@@ -196,6 +197,7 @@ function M.setup()
   -- Local customization -------------------------------------------------------
   --
   -- Your current choices (keep behavior consistent with your existing config):
+  opts.options.style_preset = bufferline.style_preset.minimal
   opts.options.diagnostics = "nvim_lsp"
   opts.options.show_close_icon = false
 

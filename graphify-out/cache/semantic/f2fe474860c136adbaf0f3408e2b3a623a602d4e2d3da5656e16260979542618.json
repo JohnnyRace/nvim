@@ -1,0 +1,1 @@
+{"nodes": [{"id": "devicons_setup", "label": "plugins.nvim-web-devicons.setup() \u2014 devicons wrapper", "file_type": "code", "source_file": "plugins/nvim-web-devicons.lua", "source_location": "plugins/nvim-web-devicons.lua:3-70", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}

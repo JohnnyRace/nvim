@@ -83,50 +83,6 @@ local DIAGNOSTICS = {
   -- },
 }
 
--- Keymaps on LSP attach (optional) --------------------------------------------
---
--- Keep keymaps out of your global keymap file by default. Enable if you want
--- conventional LSP mappings. These only apply when an LSP client attaches.
-
-local KEYMAPS = {
-  ENABLE = false,
-
-  -- Uses your leader (space) from init.lua.
-  --
-  -- If you want to customize, change the mapping table in `apply()` below.
-}
-
-function KEYMAPS.apply(bufnr)
-  if not KEYMAPS.ENABLE then
-    return
-  end
-
-  local function map(mode, lhs, rhs, desc)
-    vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, silent = true, desc = desc })
-  end
-
-  -- Navigation
-  map("n", "gd", vim.lsp.buf.definition, "LSP: go to definition")
-  map("n", "gD", vim.lsp.buf.declaration, "LSP: go to declaration")
-  map("n", "gi", vim.lsp.buf.implementation, "LSP: go to implementation")
-  map("n", "gr", vim.lsp.buf.references, "LSP: references")
-  map("n", "K", vim.lsp.buf.hover, "LSP: hover")
-  map("n", "<C-k>", vim.lsp.buf.signature_help, "LSP: signature help")
-
-  -- Actions
-  map("n", "<leader>rn", vim.lsp.buf.rename, "LSP: rename")
-  map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "LSP: code action")
-  map("n", "<leader>f", function()
-    vim.lsp.buf.format({ async = true })
-  end, "LSP: format buffer")
-
-  -- Diagnostics
-  map("n", "[d", vim.diagnostic.goto_prev, "Diagnostics: previous")
-  map("n", "]d", vim.diagnostic.goto_next, "Diagnostics: next")
-  map("n", "<leader>dd", vim.diagnostic.open_float, "Diagnostics: float")
-  map("n", "<leader>dq", vim.diagnostic.setloclist, "Diagnostics: loclist")
-end
-
 -- Server configuration template ----------------------------------------------
 --
 -- This table lists the most common client configuration keys you can use with
@@ -200,28 +156,44 @@ local SERVERS = {
 
   jsonls = {
     enable = true,
-    config = {
-      settings = {
-        json = {
-          -- schemas = require("schemastore").json.schemas(), -- if you add SchemaStore plugin later
-          validate = { enable = true },
+    config = function()
+      local schemastore_ok, schemastore = pcall(require, "schemastore")
+      return {
+        settings = {
+          json = {
+            schemas = schemastore_ok and schemastore.json.schemas() or nil,
+            validate = { enable = true },
+          },
         },
-      },
-    },
+      }
+    end,
   },
 
   yamlls = {
     enable = true,
-    config = {
-      settings = {
-        yaml = {
-          -- schemas = require("schemastore").yaml.schemas(),
-          -- schemaStore = { enable = true }, -- depending on server version
-          validate = true,
-          format = { enable = true },
+    config = function()
+      local schemastore_ok, schemastore = pcall(require, "schemastore")
+      return {
+        settings = {
+          yaml = {
+            -- Disable yaml-language-server's built-in schema store; let
+            -- schemastore.nvim feed us the curated catalog instead. This is
+            -- the recommended pattern (avoids double schema downloads and
+            -- the upstream "schemaStore.enable" deprecation churn).
+            schemaStore = {
+              enable = false,
+              url = "",
+            },
+            schemas = schemastore_ok and schemastore.yaml.schemas() or nil,
+            validate = true,
+            format = { enable = true },
+            -- Keep these on so k8s manifests / Compose / Argo etc. detect.
+            hover = true,
+            completion = true,
+          },
         },
-      },
-    },
+      }
+    end,
   },
 
   terraformls = {
@@ -251,22 +223,21 @@ local SERVERS = {
   lua_ls = {
     enable = true,
     config = {
-      -- A common starting point when you enable it:
-      -- settings = {
-      --   Lua = {
-      --     runtime = { version = "LuaJIT" },
-      --     diagnostics = {
-      --       globals = { "vim" },
-      --     },
-      --     workspace = {
-      --       checkThirdParty = false,
-      --       library = {
-      --         vim.env.VIMRUNTIME,
-      --       },
-      --     },
-      --     telemetry = { enable = false },
-      --   },
-      -- },
+      settings = {
+        Lua = {
+          runtime = { version = "LuaJIT" },
+          diagnostics = {
+            globals = { "vim" },
+          },
+          workspace = {
+            checkThirdParty = false,
+            library = {
+              vim.env.VIMRUNTIME,
+            },
+          },
+          telemetry = { enable = false },
+        },
+      },
     },
   },
 }
@@ -293,11 +264,85 @@ local function apply_diagnostic_defaults()
   })
 end
 
+-- Per-buffer LSP keymaps wired in on_attach.
+--
+-- Neovim 0.11+ ships default `gr*` mappings (grn = rename, gra = code_action,
+-- grr = references, gri = implementation) when an LSP client attaches. We
+-- keep those AND add the shorter aliases people expect: `gd`, `gD`, `gi`,
+-- `<leader>rn`, `<leader>ca`, `[d` / `]d` for diagnostic nav, `<leader>d`
+-- to peek the diagnostic float.
+--
+-- Wherever fzf-lua provides a richer picker for the same data (references,
+-- workspace symbols, code actions) we route to it; we fall back to the
+-- built-in `vim.lsp.buf.*` handlers when fzf-lua isn't loaded.
+local function lsp_buf_keymaps(_client, bufnr)
+  -- Resolve the right picker callable for an LSP source. fzf-lua exposes its
+  -- LSP pickers as TOP-LEVEL functions (`fzf.lsp_references` etc.), NOT under
+  -- `fzf.lsp.*`. We fall back to `vim.lsp.buf.*` when fzf-lua isn't loaded.
+  local function fzf_or(fzf_fn_name, builtin)
+    return function()
+      local ok, fzf = pcall(require, "fzf-lua")
+      if ok and type(fzf[fzf_fn_name]) == "function" then
+        fzf[fzf_fn_name]()
+      else
+        builtin()
+      end
+    end
+  end
+
+  local function map(mode, lhs, rhs, desc)
+    vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, silent = true, desc = desc })
+  end
+
+  -- Navigation. Where fzf-lua wraps the LSP result in a picker, we route
+  -- through it; otherwise the built-in `vim.lsp.buf.*` is used directly.
+  map("n", "gd", fzf_or("lsp_definitions", vim.lsp.buf.definition), "LSP: go to definition")
+  map("n", "gD", vim.lsp.buf.declaration, "LSP: go to declaration")
+  map("n", "gi", fzf_or("lsp_implementations", vim.lsp.buf.implementation), "LSP: go to implementation")
+  map("n", "gy", fzf_or("lsp_typedefs", vim.lsp.buf.type_definition), "LSP: go to type definition")
+  map("n", "gr", fzf_or("lsp_references", vim.lsp.buf.references), "LSP: references")
+
+  -- Hover / signature.
+  -- `K` is auto-mapped by Neovim 0.11+ when LSP attaches; we override it
+  -- only to set a desc field for which-key.
+  map("n", "K", vim.lsp.buf.hover, "LSP: hover")
+  map({ "i", "n" }, "<C-k>", vim.lsp.buf.signature_help, "LSP: signature help")
+
+  -- Refactor / actions.
+  map("n", "<leader>rn", vim.lsp.buf.rename, "LSP: rename")
+  map({ "n", "v" }, "<leader>ca", fzf_or("lsp_code_actions", vim.lsp.buf.code_action), "LSP: code action")
+
+  -- Diagnostics.
+  map("n", "[d", function()
+    vim.diagnostic.jump({ count = -1, float = true })
+  end, "Diagnostic: prev")
+  map("n", "]d", function()
+    vim.diagnostic.jump({ count = 1, float = true })
+  end, "Diagnostic: next")
+  map("n", "<leader>cd", vim.diagnostic.open_float, "Diagnostic: line float")
+
+  -- Document / workspace symbols (fzf-lua only — built-in has no picker).
+  map("n", "<leader>cs", fzf_or("lsp_document_symbols", function()
+    vim.lsp.buf.document_symbol()
+  end), "LSP: document symbols")
+  map("n", "<leader>cS", fzf_or("lsp_live_workspace_symbols", function()
+    vim.lsp.buf.workspace_symbol()
+  end), "LSP: workspace symbols")
+
+  -- Format (delegates to conform.nvim if installed; otherwise LSP).
+  map({ "n", "v" }, "<leader>cf", function()
+    local ok, conform = pcall(require, "conform")
+    if ok then
+      conform.format({ async = true, lsp_format = "fallback" })
+    else
+      vim.lsp.buf.format({ async = true })
+    end
+  end, "LSP: format buffer")
+end
+
 local function make_on_attach(user_on_attach)
   return function(client, bufnr)
-    -- Optional: buffer-local keymaps when LSP attaches.
-    KEYMAPS.apply(bufnr)
-
+    lsp_buf_keymaps(client, bufnr)
     if type(user_on_attach) == "function" then
       user_on_attach(client, bufnr)
     end
@@ -366,13 +411,27 @@ function M.setup()
 
   for name, spec in pairs(SERVERS) do
     if spec.enable then
-      local user_cfg = spec.config or {}
+      -- Allow `config` to be a function so it can pcall-require optional
+      -- helpers (e.g. schemastore.nvim) without erroring when the helper
+      -- plugin isn't installed yet.
+      local user_cfg
+      if type(spec.config) == "function" then
+        local ok_cfg, cfg_or_err = pcall(spec.config)
+        user_cfg = ok_cfg and cfg_or_err or {}
+        if not ok_cfg then
+          notify_warn(("LSP %s config() failed: %s"):format(name, tostring(cfg_or_err)))
+        end
+      else
+        user_cfg = spec.config or {}
+      end
 
       -- Apply generic defaults, then user overrides.
       -- Server-specific defaults come from nvim-lspconfig's `lsp/<name>.lua`.
       local cfg = merge(default_server_config(), user_cfg)
 
-      -- Always wrap on_attach so KEYMAPS can be enabled independently.
+      -- Wrap on_attach so we wire global per-buffer LSP keymaps
+      -- (see lsp_buf_keymaps above) then call any server-specific
+      -- on_attach the user provided in SERVERS[name].config.on_attach.
       cfg.on_attach = make_on_attach(cfg.on_attach)
 
       setup_server_new_api(name, cfg)

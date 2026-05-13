@@ -61,12 +61,29 @@ if vimplug_ok then
   Plug("neovim/nvim-lspconfig") -- LSP server configs (does NOT install servers)
   Plug("saghen/blink.cmp", { ["tag"] = "v1.*" }) -- completion (uses prebuilt fuzzy matcher on tags)
   Plug("rafamadriz/friendly-snippets") -- optional: snippets collection for blink.cmp
+  Plug("nvim-treesitter/nvim-treesitter", { ["branch"] = "main", ["do"] = ":TSUpdate" }) -- syntax/indent via tree-sitter (main branch)
+  Plug("stevearc/conform.nvim") -- formatter dispatcher (terraform/yaml/go/python/...)
+  Plug("selimacerbas/live-server.nvim") -- dependency for markdown-preview.nvim
+  Plug("selimacerbas/markdown-preview.nvim", { ["tag"] = "v1.7.0" }) -- mermaid-capable browser preview
+
+  -- IDE quality-of-life plugins (added 2026-05-12 audit).
+  Plug("ibhagwan/fzf-lua") -- files / live_grep / buffers / lsp pickers, fzf-native fast
+  Plug("lewis6991/gitsigns.nvim") -- inline git hunks, blame, stage/reset hunk
+  Plug("nvim-lualine/lualine.nvim") -- statusline
+  Plug("folke/which-key.nvim") -- leader keymap discovery popup
+  Plug("folke/trouble.nvim") -- pretty diagnostics / LSP refs / quickfix list
+  Plug("b0o/schemastore.nvim") -- JSON Schema Store catalog for jsonls/yamlls
+  Plug("kylechui/nvim-surround", { ["tag"] = "*" }) -- ys/cs/ds surround motions
+  Plug("windwp/nvim-autopairs") -- auto-close brackets/quotes
+  Plug("lukas-reineke/indent-blankline.nvim") -- indent guides (matters for YAML/HCL)
+  Plug("folke/flash.nvim") -- s/S jump-anywhere motion
 
   vim.call("plug#end")
 end
 
 -- Core config.
 require("common.editor").setup()
+require("common.filetypes").setup()
 
 -- vim-plug exposes declared plugins via g:plugs after plug#end.
 local plugs = vim.g.plugs or {}
@@ -75,15 +92,18 @@ local function plug_enabled(name)
 end
 
 -- yazi.nvim can open when you edit a directory. To avoid netrw competing with
--- it, we disable netrw's plugin (recommended by yazi.nvim upstream).
+-- it, we disable netrw entirely (both the netrw plugin and netrw itself —
+-- recommended by yazi.nvim upstream).
 if plug_enabled("yazi.nvim") then
+  vim.g.loaded_netrw = 1
   vim.g.loaded_netrwPlugin = 1
 end
 
 require("common.keymaps").setup(plugs)
 
 -- Theme after plugin runtime is available.
-if plug_enabled("tokyonight.nvim") or plug_enabled("cyberdream.nvim") or plug_enabled("material.nvim") then
+local theme_plugin_names = { "tokyonight.nvim", "cyberdream.nvim", "material.nvim" }
+if vim.iter(theme_plugin_names):any(plug_enabled) then
   require("common.theme").setup()
 end
 
@@ -110,4 +130,52 @@ end
 
 if plug_enabled("nvim-lspconfig") then
   require("plugins.nvim-lspconfig").setup()
+end
+
+if plug_enabled("nvim-treesitter") then
+  require("plugins.nvim-treesitter").setup()
+end
+
+if plug_enabled("conform.nvim") then
+  require("plugins.conform").setup()
+end
+
+if plug_enabled("markdown-preview.nvim") then
+  require("plugins.markdown-preview").setup()
+end
+
+if plug_enabled("which-key.nvim") then
+  require("plugins.which-key").setup()
+end
+
+if plug_enabled("fzf-lua") then
+  require("plugins.fzf-lua").setup()
+end
+
+if plug_enabled("gitsigns.nvim") then
+  require("plugins.gitsigns").setup()
+end
+
+if plug_enabled("lualine.nvim") then
+  require("plugins.lualine").setup()
+end
+
+if plug_enabled("trouble.nvim") then
+  require("plugins.trouble").setup()
+end
+
+if plug_enabled("nvim-surround") then
+  require("plugins.nvim-surround").setup()
+end
+
+if plug_enabled("nvim-autopairs") then
+  require("plugins.nvim-autopairs").setup()
+end
+
+if plug_enabled("indent-blankline.nvim") then
+  require("plugins.indent-blankline").setup()
+end
+
+if plug_enabled("flash.nvim") then
+  require("plugins.flash").setup()
 end

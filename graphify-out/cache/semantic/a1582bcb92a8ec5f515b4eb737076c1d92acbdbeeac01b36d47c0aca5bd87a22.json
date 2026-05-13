@@ -1,0 +1,1 @@
+{"nodes": [{"id": "yazi_setup", "label": "plugins.yazi.setup() \u2014 yazi.nvim wrapper", "file_type": "code", "source_file": "plugins/yazi.lua", "source_location": "plugins/yazi.lua:3-33", "source_url": null, "captured_at": null, "author": null, "contributor": null}], "edges": [], "hyperedges": []}
